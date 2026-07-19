@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  title     String
+  tag       String
+  price     Float
+  mrp       Float?
+  desc      String
+  image     String
+  specifications Json?
+  reviews   Review[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  name      String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  age       String?
+  treatment String
+  concern   String?
+  date      DateTime
+  slot      String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  customerName  String
+  phone         String
+  email         String?
+  address       String
+  city          String?
+  pincode       String
+  notes         String?
+  paymentMethod     String
+  totalAmount       Float
+  status            String      @default("PENDING")
+  cfOrderId         String?
+  cfPaymentSessionId String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String
+  quantity  Int
+  price     Float
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  name      String
+  age       String?
+  place     String?
+  phone     String
+  address   String?
+  problem   String?
+  remarks   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WhatsAppAuthState {
+  id    String @id
+  value String @db.Text
+}
+
+model AdminSetting {
+  id                Int      @id @default(autoincrement())
+  qrCode            String?  @db.Text
+  whatsappConnected Boolean  @default(false)
+}
+
+model Image {
+  id        String   @id @default(uuid())
+  data      Bytes
+  mimeType  String
+  createdAt DateTime @default(now())
+}
+
+model TreatmentItem {
+  id          String   @id @default(uuid())
+  title       String
+  desc        String
+  image       String
+  category    String   // "SIDDHA" or "ACUPUNCTURE"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
